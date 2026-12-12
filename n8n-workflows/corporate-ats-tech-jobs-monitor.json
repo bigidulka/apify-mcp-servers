@@ -1,0 +1,65 @@
+{
+  "name": "Corporate ATS Tech Jobs Monitor (Greenhouse/Lever/Ashby/Workday via Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "days", "daysInterval": 1 }]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bigidulka~corporate-ats-jobs-mcp/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_API_TOKEN }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mode\": \"search\",\n  \"query\": \"Staff Engineer\",\n  \"remoteOnly\": true,\n  \"maxResults\": 40\n}"
+      },
+      "id": "apify-ats-jobs",
+      "name": "Search 195+ Corporate ATS Boards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            { "name": "company", "value": "={{ $json.company }}" },
+            { "name": "title", "value": "={{ $json.title }}" },
+            { "name": "location", "value": "={{ $json.location }}" },
+            { "name": "atsPlatform", "value": "={{ $json.atsPlatform }}" },
+            { "name": "applyUrl", "value": "={{ $json.url }}" }
+          ]
+        }
+      },
+      "id": "format-jobs",
+      "name": "Normalize Job Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{ "node": "Search 195+ Corporate ATS Boards", "type": "main", "index": 0 }]]
+    },
+    "Search 195+ Corporate ATS Boards": {
+      "main": [[{ "node": "Normalize Job Row", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

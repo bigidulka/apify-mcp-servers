@@ -1,0 +1,83 @@
+# Apify MCP Servers & n8n Data Workflows
+
+Production-ready **Model Context Protocol (MCP)** servers and structured data Actors hosted on **Apify Store** (`128–256 MB` lightweight footprint, `$0` start fee, free platform usage, Pay-Per-Event pricing with Apify Store tier discounts).
+
+Connect directly from **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **n8n**, or any Streamable HTTP MCP client via `https://mcp.apify.com`.
+
+---
+
+## Live MCP Servers & Data Actors
+
+| Category | Actor / MCP Server | Key Capabilities | Pricing (PPE, `$0` start) | Apify Store |
+|---|---|---|---|---|
+| **Travel & Hospitality** | **Booking.com Hotel Scraper & MCP** | Live hotel search, prices, ratings, rooms, autocomplete | from `$1.75–$2.50 / 1k` | [apify.com/bigidulka/booking-fast-graphql](https://apify.com/bigidulka/booking-fast-graphql) |
+| **Travel & Hospitality** | **Airbnb Stays, Calendar & Occupancy MCP** | Stays search, 12-month availability calendar, occupancy rate, listing details | from `$1.40–$2.00 / 1k` | [apify.com/bigidulka/airbnb-fast-api](https://apify.com/bigidulka/airbnb-fast-api) |
+| **Travel AI Agent** | **Travel AI MCP (Flights, Hotels, Airbnb, Buses)** | Unified multi-provider search: Google Flights, Ryanair, Kiwi, Booking, Airbnb, FlixBus | from `$0.007–$0.01 / call` | [apify.com/bigidulka/travel-ai-mcp](https://apify.com/bigidulka/travel-ai-mcp) |
+| **Real Estate (DACH)** | **ImmoScout24 Germany & DACH Real Estate MCP** | Apartments, houses, rentals & commercial listings across Germany/DACH | from `$0.84–$1.20 / 1k` | [apify.com/bigidulka/immoscout24-dach-api](https://apify.com/bigidulka/immoscout24-dach-api) |
+| **Real Estate (US CRE)** | **Crexi Commercial Real Estate & Brokers MCP** | US commercial real estate for sale/lease, cap rates, pricing & broker contacts | from `$1.05–$1.50 / 1k` | [apify.com/bigidulka/crexi-commercial-re-mcp](https://apify.com/bigidulka/crexi-commercial-re-mcp) |
+| **Jobs & Recruiting** | **Corporate ATS Jobs Search & Career API + MCP** | 195+ Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Recruitee & BambooHR boards + remote feeds | from `$2.10–$3.00 / 1k` | [apify.com/bigidulka/corporate-ats-jobs-mcp](https://apify.com/bigidulka/corporate-ats-jobs-mcp) |
+| **SEO & Lead Enrichment** | **Domain Intelligence, SEO & AI-Traffic Enricher** | Traffic estimates, SEO rankings, AI-search visibility, tech stack, DNS/RDAP | from `$2.10–$3.00 / 1k` | [apify.com/bigidulka/domain-intel-seo-mcp](https://apify.com/bigidulka/domain-intel-seo-mcp) |
+| **Social & News** | **Telegram Public Channels, Posts & Discovery MCP** | Public channel posts, views, media metadata & keyword/graph discovery (no login) | from `$0.84–$1.20 / 1k` | [apify.com/bigidulka/telegram-public-radar-mcp](https://apify.com/bigidulka/telegram-public-radar-mcp) |
+| **Sports & Odds** | **Live Sports Scores & Betting Odds API + MCP** | Live scores & odds comparison across Flashscore, DraftKings, Pinnacle | from `$1.40–$2.00 / 1k` | [apify.com/bigidulka/sports-live-odds-mcp](https://apify.com/bigidulka/sports-live-odds-mcp) |
+
+> **Why Pay-Per-Event + `$0` Start Fee?** You only pay for actual returned records or MCP tool calls. Platform compute usage is included, and every Actor enforces `maxTotalChargeUsd` budget limits automatically.
+
+---
+
+## Quick Setup (Claude Desktop / Cursor / Claude Code)
+
+### Claude Desktop (`claude_desktop_config.json`)
+
+Connect any combination of Actors in one MCP server entry:
+
+```json
+{
+  "mcpServers": {
+    "apify-data-tools": {
+      "url": "https://mcp.apify.com/?actors=bigidulka/corporate-ats-jobs-mcp,bigidulka/domain-intel-seo-mcp,bigidulka/travel-ai-mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+### Cursor (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "corporate-ats-jobs": {
+      "url": "https://mcp.apify.com/?actors=bigidulka/corporate-ats-jobs-mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}
+```
+
+---
+
+## Ready-to-Import n8n Workflows
+
+Import any workflow JSON from [`n8n-workflows/`](./n8n-workflows/) directly into n8n (`Workflow → Import from File`):
+
+1. **[`n8n-workflows/immoscout24-dach-alerts.json`](./n8n-workflows/immoscout24-dach-alerts.json)** — Scheduled monitor for new Berlin/Munich apartments on ImmoScout24 with price-per-sqm filtering and Telegram/Slack alert payload.
+2. **[`n8n-workflows/corporate-ats-tech-jobs-monitor.json`](./n8n-workflows/corporate-ats-tech-jobs-monitor.json)** — Daily search across 195+ Greenhouse/Ashby/Lever/Workday career boards for matching roles, deduplicated into Google Sheets / Slack.
+3. **[`n8n-workflows/domain-seo-lead-enrichment.json`](./n8n-workflows/domain-seo-lead-enrichment.json)** — Webhook-triggered B2B lead enrichment returning domain SEO metrics, tech stack, and AI-search visibility.
+4. **[`n8n-workflows/telegram-public-channel-digest.json`](./n8n-workflows/telegram-public-channel-digest.json)** — Automated public Telegram channel monitoring and structured post aggregation without Telegram account login.
+
+---
+
+## Code Examples
+
+- **Python (`httpx` / Apify REST & MCP):** [`examples/python/run_actor_and_mcp.py`](./examples/python/run_actor_and_mcp.py)
+- **TypeScript / Node.js (`fetch`):** [`examples/typescript/run_actor.ts`](./examples/typescript/run_actor.ts)
+
+---
+
+## License
+
+MIT — examples and n8n workflow templates are free to use and adapt in commercial or personal automations.

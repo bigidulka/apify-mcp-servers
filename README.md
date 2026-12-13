@@ -6,10 +6,15 @@ Connect directly from **Claude Desktop**, **Claude Code**, **Cursor**, **Windsur
 
 ---
 
-## Live MCP Servers & Data Actors (14 Actors)
+## Live MCP Servers & Data Actors (19 Actors)
 
 | Category | Actor / MCP Server | Key Capabilities | Pricing (PPE, `$0` start) | Apify Store |
 |---|---|---|---|---|
+| **News & Media** | **Google News Scraper, Search & Topic Monitor API + MCP** | Keyword, topic, country & time-window news search + headlines & geo feeds | from `$0.63–$0.90 / 1k` | [apify.com/bigidulka/google-news-fast-mcp](https://apify.com/bigidulka/google-news-fast-mcp) |
+| **Classifieds & Local** | **Craigslist Scraper — Fast Listings, Prices & Search MCP** | 700+ cities across housing, cars, jobs, services & for-sale listings with price filters | from `$0.32–$0.45 / 1k` | [apify.com/bigidulka/craigslist-fast-sapi-mcp](https://apify.com/bigidulka/craigslist-fast-sapi-mcp) |
+| **Events & Communities** | **Events Scraper & MCP — Eventbrite, Luma, Meetup & RA** | Unified 4-in-1 live events search across Eventbrite, Luma, Meetup & Resident Advisor | from `$0.46–$0.65 / 1k` | [apify.com/bigidulka/events-radar-mcp](https://apify.com/bigidulka/events-radar-mcp) |
+| **Startups & Jobs** | **Wellfound (AngelList) Startup Jobs & Companies API + MCP** | Startup jobs with salary/equity ranges, remote filter & company profiles | from `$0.32–$0.45 / 1k` | [apify.com/bigidulka/wellfound-startups-jobs-mcp](https://apify.com/bigidulka/wellfound-startups-jobs-mcp) |
+| **Newsletters & Media** | **Substack Scraper — Newsletters, Posts & Leaderboards MCP** | Search posts & publications, category leaderboards (paid/trending) & full newsletter archives | from `$0.49–$0.70 / 1k` | [apify.com/bigidulka/substack-intelligence-mcp](https://apify.com/bigidulka/substack-intelligence-mcp) |
 | **Security & DevSecOps** | **CVE Vulnerability, CISA KEV & Package Audit MCP** | npm & PyPI package audits with OSV.dev CVEs, NIST NVD v2 CVSS scores, and CISA KEV flags | from `$1.05–$1.50 / 1k` | [apify.com/bigidulka/cyber-cve-package-audit-mcp](https://apify.com/bigidulka/cyber-cve-package-audit-mcp) |
 | **Biopharma & Life Sciences** | **ClinicalTrials, openFDA & PubChem Drug Data MCP** | ClinicalTrials.gov v2 studies, openFDA drug labels/events/recalls, PubChem molecular properties | from `$1.40–$2.00 / 1k` | [apify.com/bigidulka/biopharma-clinical-fda-mcp](https://apify.com/bigidulka/biopharma-clinical-fda-mcp) |
 | **KYB & Compliance** | **KYB Company Verification, GLEIF LEI & Nonprofits MCP** | GLEIF LEI parent hierarchy, France SIRENE, US IRS 990 nonprofits, USAspending federal awards | from `$1.75–$2.50 / 1k` | [apify.com/bigidulka/kyb-entity-gleif-mcp](https://apify.com/bigidulka/kyb-entity-gleif-mcp) |

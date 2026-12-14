@@ -1,88 +1,328 @@
 {
-  "name": "ImmoScout24 DACH New Listings Monitor (Apify)",
+  "name": "Monitor New German Real Estate Listings on ImmoScout24 (Apify)",
   "nodes": [
     {
       "parameters": {
+        "content": "## Monitor New German Real Estate Listings on ImmoScout24\n\n### How it works\nThis workflow helps buyers, investors, and DACH property analysts monitor German and Austrian listings on ImmoScout24 on a schedule.\n\n1. **Every 6 Hours** triggers the check automatically.\n2. **Configure Search Criteria** stores your city (or ImmoScout24 search URL), property type, budget cap, minimum area, rooms, and result limit in one place.\n3. **Fetch ImmoScout24 Listings (Apify)** runs the [ImmoScout24 Germany & DACH Real Estate API + MCP](https://apify.com/bigidulka/immoscout24-dach-api) Actor and returns structured fields (`priceEur`, `livingSpaceSqm`, `pricePerSqm`, `rooms`, `city`, `quarter`, `url`).\n4. **Filter Within Budget & Area** keeps only valid listings within your price and area bounds.\n5. **Build Digest Summary** deduplicates listings by ID, ranks top matches by lowest EUR/m², and formats a digest.\n6. **Has Matching Listings?** skips quiet runs, and **Send Digest to Slack** posts matches to your channel.\n\n### Setup\n1. Copy your `APIFY_API_TOKEN` from [Apify Console](https://console.apify.com/) → **Settings → API & Integrations**.\n2. In n8n, create a **Header Auth** credential named `Apify API` (`Authorization`: `Bearer YOUR_APIFY_API_TOKEN`) and select it in **Fetch ImmoScout24 Listings (Apify)**.\n3. Connect your **Slack** credential in **Send Digest to Slack** and change `#real-estate-alerts` to your channel.\n4. Adjust `location`, `realEstateType`, `priceMax`, `areaMin`, and `maxResults` in **Configure Search Criteria**.\n\n### Customization\n- Pass a full ImmoScout24 search URL in `location` for custom district or radius filters.\n- To avoid repeat alerts across runs, add a Google Sheets or n8n Data Table lookup on `id` before formatting.\n\n*Uses standard built-in n8n nodes only (no community nodes required).*",
+        "height": 760,
+        "width": 520
+      },
+      "id": "a1100001-0001-4000-8000-000000000001",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-600, -140]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "content": "## 1. Trigger & Search Criteria\nRuns every 6 hours and loads your editable search filters (`location`, `realEstateType`, `priceMax`, `areaMin`, `roomsMin`, `maxResults`) from a single Set node.",
+        "height": 340,
+        "width": 520
+      },
+      "id": "a1100001-0001-4000-8000-000000000002",
+      "name": "Section 1 - Trigger and Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -20]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "content": "## 2. Scrape & Filter Listings\nCalls the Apify ImmoScout24 DACH Actor using your n8n Header Auth credential and filters out entries outside your budget or minimum living area.",
+        "height": 340,
+        "width": 520
+      },
+      "id": "a1100001-0001-4000-8000-000000000003",
+      "name": "Section 2 - Fetch and Filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [520, -20]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "content": "## 3. Rank & Deliver Alert\nDeduplicates results, ranks properties by EUR/m², skips empty runs, and posts a clean digest to Slack. Replace `#real-estate-alerts` with your own channel.",
+        "height": 340,
+        "width": 740
+      },
+      "id": "a1100001-0001-4000-8000-000000000004",
+      "name": "Section 3 - Format and Notify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1080, -20]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 6 }]
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
         }
       },
-      "id": "schedule-trigger",
+      "id": "a1100001-0001-4000-8000-000000000010",
       "name": "Every 6 Hours",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [20, 140]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-location",
+              "name": "location",
+              "value": "Berlin",
+              "type": "string"
+            },
+            {
+              "id": "cfg-type",
+              "name": "realEstateType",
+              "value": "apartmentbuy",
+              "type": "string"
+            },
+            {
+              "id": "cfg-price-max",
+              "name": "priceMax",
+              "value": 450000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-area-min",
+              "name": "areaMin",
+              "value": 55,
+              "type": "number"
+            },
+            {
+              "id": "cfg-rooms-min",
+              "name": "roomsMin",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-results",
+              "name": "maxResults",
+              "value": 30,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1100001-0001-4000-8000-000000000011",
+      "name": "Configure Search Criteria",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [260, 140]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/bigidulka~immoscout24-dach-api/run-sync-get-dataset-items",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            { "name": "token", "value": "={{ $env.APIFY_API_TOKEN }}" }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"mode\": \"search\",\n  \"location\": \"Berlin\",\n  \"realEstateType\": \"apartmentbuy\",\n  \"maxPrice\": 450000,\n  \"maxResults\": 30\n}"
+        "jsonBody": "={{ {\n  \"mode\": \"search\",\n  \"location\": $json.location,\n  \"realEstateType\": $json.realEstateType,\n  \"priceMax\": $json.priceMax,\n  \"areaMin\": $json.areaMin,\n  \"roomsMin\": $json.roomsMin,\n  \"maxResults\": $json.maxResults\n} }}",
+        "options": {
+          "timeout": 120000
+        }
       },
-      "id": "apify-immoscout24",
-      "name": "Scrape ImmoScout24 Listings",
+      "id": "a1100001-0001-4000-8000-000000000012",
+      "name": "Fetch ImmoScout24 Listings (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [580, 140],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {
         "conditions": {
-          "number": [
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
             {
-              "value1": "={{ $json.price }}",
-              "operation": "smallerEqual",
-              "value2": 450000
+              "id": "cond-url",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-price",
+              "leftValue": "={{ Number($json.priceEur) }}",
+              "rightValue": "={{ Number($('Configure Search Criteria').first().json.priceMax) }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "cond-area",
+              "leftValue": "={{ Number($json.livingSpaceSqm || 0) }}",
+              "rightValue": "={{ Number($('Configure Search Criteria').first().json.areaMin) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
             }
           ]
-        }
+        },
+        "options": {}
       },
-      "id": "filter-price",
-      "name": "Filter Within Budget",
+      "id": "a1100001-0001-4000-8000-000000000013",
+      "name": "Filter Within Budget & Area",
       "type": "n8n-nodes-base.filter",
-      "typeVersion": 2,
-      "position": [720, 300]
+      "typeVersion": 2.2,
+      "position": [820, 140]
     },
     {
       "parameters": {
-        "keepOnlySet": true,
-        "values": {
-          "string": [
-            { "name": "title", "value": "={{ $json.title }}" },
-            { "name": "city", "value": "={{ $json.city }}" },
-            { "name": "url", "value": "={{ $json.url }}" }
-          ],
-          "number": [
-            { "name": "price", "value": "={{ $json.price }}" },
-            { "name": "livingSpaceSqm", "value": "={{ $json.livingSpace }}" }
-          ]
-        }
+        "jsCode": "const criteria = $('Configure Search Criteria').first().json;\nconst seen = new Set();\nconst listings = [];\n\nfor (const item of $input.all()) {\n  const row = item.json;\n  const key = String(row.id || row.url || '');\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  listings.push({\n    id: String(row.id || ''),\n    title: String(row.title || 'Untitled listing').trim(),\n    city: String(row.city || criteria.location || '').trim(),\n    quarter: String(row.quarter || '').trim(),\n    priceEur: Number(row.priceEur) || 0,\n    livingSpaceSqm: Number(row.livingSpaceSqm) || 0,\n    pricePerSqm: Number(row.pricePerSqm) || (row.livingSpaceSqm ? Math.round((Number(row.priceEur) || 0) / Number(row.livingSpaceSqm)) : 0),\n    rooms: row.rooms ?? null,\n    url: String(row.url || ''),\n  });\n}\n\nlistings.sort((a, b) => (a.pricePerSqm || Infinity) - (b.pricePerSqm || Infinity));\nconst top = listings.slice(0, 10);\n\nconst lines = top.map((p, idx) => {\n  const loc = [p.city, p.quarter].filter(Boolean).join(', ');\n  const price = p.priceEur ? `€${p.priceEur.toLocaleString('en-US')}` : 'n/a';\n  const sqm = p.livingSpaceSqm ? `${p.livingSpaceSqm} m²` : 'n/a';\n  const ppsm = p.pricePerSqm ? ` (€${Math.round(p.pricePerSqm).toLocaleString('en-US')}/m²)` : '';\n  const rooms = p.rooms ? ` • ${p.rooms} rooms` : '';\n  return `${idx + 1}. *${p.title}*\\n   ${loc} — ${price} • ${sqm}${ppsm}${rooms}\\n   ${p.url}`;\n});\n\nconst header = `*ImmoScout24 Monitor* — ${listings.length} matching listings in *${criteria.location}* (${criteria.realEstateType}, <= €${Number(criteria.priceMax).toLocaleString('en-US')})`;\nconst footer = listings.length > top.length ? `\\n_Showing top ${top.length} by lowest EUR/m²._` : '';\n\nreturn [{\n  json: {\n    matchCount: listings.length,\n    location: criteria.location,\n    listings: top,\n    message: listings.length ? `${header}\\n\\n${lines.join('\\n\\n')}${footer}` : ''\n  }\n}];"
       },
-      "id": "format-alert",
-      "name": "Format Alert Payload",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [960, 300]
+      "id": "a1100001-0001-4000-8000-000000000014",
+      "name": "Build Digest Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-has-matches",
+              "leftValue": "={{ $json.matchCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1100001-0001-4000-8000-000000000015",
+      "name": "Has Matching Listings?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1380, 140]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#real-estate-alerts",
+          "mode": "name"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {}
+      },
+      "id": "a1100001-0001-4000-8000-000000000016",
+      "name": "Send Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1620, 140]
     }
   ],
   "connections": {
     "Every 6 Hours": {
-      "main": [[{ "node": "Scrape ImmoScout24 Listings", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Configure Search Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Scrape ImmoScout24 Listings": {
-      "main": [[{ "node": "Filter Within Budget", "type": "main", "index": 0 }]]
+    "Configure Search Criteria": {
+      "main": [
+        [
+          {
+            "node": "Fetch ImmoScout24 Listings (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Filter Within Budget": {
-      "main": [[{ "node": "Format Alert Payload", "type": "main", "index": 0 }]]
+    "Fetch ImmoScout24 Listings (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter Within Budget & Area",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Within Budget & Area": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest Summary": {
+      "main": [
+        [
+          {
+            "node": "Has Matching Listings?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Matching Listings?": {
+      "main": [
+        [
+          {
+            "node": "Send Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
 }

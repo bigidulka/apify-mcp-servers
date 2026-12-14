@@ -1,65 +1,307 @@
 {
-  "name": "Corporate ATS Tech Jobs Monitor (Greenhouse/Lever/Ashby/Workday via Apify)",
+  "name": "Daily Tech Jobs Monitor Across 195+ Greenhouse/Lever/Ashby/Workday Boards (Apify)",
   "nodes": [
     {
       "parameters": {
+        "content": "## Daily Tech Jobs Monitor Across 195+ Corporate ATS Boards\n\n### How it works\nThis workflow helps engineers, recruiters, and talent teams monitor live openings directly across 195+ corporate ATS boards (Greenhouse, Ashby, Lever, Workday, SmartRecruiters, Recruitee, and BambooHR).\n\n1. **Daily Schedule** runs every morning at 09:00.\n2. **Configure Job Search** centralizes your role `query`, `remoteOnly` flag, ATS providers list, and `maxResults`.\n3. **Search Corporate ATS Boards (Apify)** calls the [Corporate ATS Jobs Search & Career API + MCP](https://apify.com/bigidulka/corporate-ats-jobs-mcp) Actor and returns normalized roles (`jobId`, `company`, `title`, `location`, `ats`, `salaryText`, `applyUrl`).\n4. **Filter Valid Job Openings** drops records missing a title or direct `applyUrl`.\n5. **Build Job Digest** deduplicates by `jobId`, groups roles by company, and includes disclosed salary bands.\n6. **Any Matching Jobs?** suppresses empty runs, and **Post Job Digest to Slack** sends the digest.\n\n### Setup\n1. Copy your `APIFY_API_TOKEN` from [Apify Console](https://console.apify.com/) → **Settings → API & Integrations**.\n2. In n8n, create a **Header Auth** credential named `Apify API` (`Authorization`: `Bearer YOUR_APIFY_API_TOKEN`) and select it in **Search Corporate ATS Boards (Apify)**.\n3. Connect your **Slack** credential in **Post Job Digest to Slack** and replace `#tech-jobs-digest` with your channel.\n4. Edit `query`, `atsProvidersCsv`, `remoteOnly`, and `maxResults` in **Configure Job Search**.\n\n### Customization\n- Target specific companies by adding a `companies` array (e.g. `[\"openai\", \"stripe\", \"linear\"]`) to the Apify JSON payload.\n- Store seen `jobId` values in Google Sheets or an n8n Data Table to alert only on newly posted roles.\n\n*Uses standard built-in n8n nodes only (no community nodes required).*",
+        "height": 780,
+        "width": 520
+      },
+      "id": "b2200002-0002-4000-8000-000000000001",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-600, -140]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "content": "## 1. Daily Trigger & Search Criteria\nRuns daily at 09:00 and reads your editable role query, ATS provider filter, remote preference, and result limit from one node.",
+        "height": 340,
+        "width": 520
+      },
+      "id": "b2200002-0002-4000-8000-000000000002",
+      "name": "Section 1 - Trigger and Config",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -20]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "content": "## 2. Query 195+ ATS Boards & Validate\nCalls the Apify Corporate ATS Jobs Actor via n8n Header Auth and keeps only complete job records with a valid title and direct `applyUrl`.",
+        "height": 340,
+        "width": 520
+      },
+      "id": "b2200002-0002-4000-8000-000000000003",
+      "name": "Section 2 - Search and Filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [520, -20]
+    },
+    {
+      "parameters": {
+        "color": 7,
+        "content": "## 3. Deduplicate & Deliver Digest\nGroups openings by company with ATS tags and salary ranges, skips runs with zero matches, and posts a single clean digest to Slack.",
+        "height": 340,
+        "width": 740
+      },
+      "id": "b2200002-0002-4000-8000-000000000004",
+      "name": "Section 3 - Format and Notify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1080, -20]
+    },
+    {
+      "parameters": {
         "rule": {
-          "interval": [{ "field": "days", "daysInterval": 1 }]
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
         }
       },
-      "id": "daily-trigger",
+      "id": "b2200002-0002-4000-8000-000000000010",
       "name": "Daily Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [240, 300]
+      "position": [20, 140]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-query",
+              "name": "query",
+              "value": "Staff Engineer",
+              "type": "string"
+            },
+            {
+              "id": "cfg-remote",
+              "name": "remoteOnly",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-providers",
+              "name": "atsProvidersCsv",
+              "value": "greenhouse,ashby,lever,workday",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-results",
+              "name": "maxResults",
+              "value": 40,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2200002-0002-4000-8000-000000000011",
+      "name": "Configure Job Search",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [260, 140]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/bigidulka~corporate-ats-jobs-mcp/run-sync-get-dataset-items",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            { "name": "token", "value": "={{ $env.APIFY_API_TOKEN }}" }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"mode\": \"search\",\n  \"query\": \"Staff Engineer\",\n  \"remoteOnly\": true,\n  \"maxResults\": 40\n}"
+        "jsonBody": "={{ {\n  \"mode\": \"search\",\n  \"query\": $json.query,\n  \"remoteOnly\": $json.remoteOnly,\n  \"atsProviders\": String($json.atsProvidersCsv || '').split(',').map((s) => s.trim()).filter(Boolean),\n  \"maxResults\": $json.maxResults\n} }}",
+        "options": {
+          "timeout": 120000
+        }
       },
-      "id": "apify-ats-jobs",
-      "name": "Search 195+ Corporate ATS Boards",
+      "id": "b2200002-0002-4000-8000-000000000012",
+      "name": "Search Corporate ATS Boards (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [500, 300]
+      "position": [580, 140],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {
-        "keepOnlySet": true,
-        "values": {
-          "string": [
-            { "name": "company", "value": "={{ $json.company }}" },
-            { "name": "title", "value": "={{ $json.title }}" },
-            { "name": "location", "value": "={{ $json.location }}" },
-            { "name": "atsPlatform", "value": "={{ $json.atsPlatform }}" },
-            { "name": "applyUrl", "value": "={{ $json.url }}" }
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-title",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-apply-url",
+              "leftValue": "={{ $json.applyUrl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
           ]
-        }
+        },
+        "options": {}
       },
-      "id": "format-jobs",
-      "name": "Normalize Job Row",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [760, 300]
+      "id": "b2200002-0002-4000-8000-000000000013",
+      "name": "Filter Valid Job Openings",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [820, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure Job Search').first().json;\nconst seen = new Set();\nconst byCompany = new Map();\nconst jobs = [];\n\nfor (const item of $input.all()) {\n  const r = item.json;\n  const key = String(r.jobId || r.applyUrl || '');\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  const job = {\n    jobId: String(r.jobId || ''),\n    company: String(r.company || 'Unknown Company').trim(),\n    title: String(r.title || '').trim(),\n    location: String(r.location || (r.workplaceType === 'remote' ? 'Remote' : 'Unspecified')).trim(),\n    ats: String(r.ats || '').trim(),\n    salaryText: r.salaryText ? String(r.salaryText).trim() : '',\n    postedAt: r.postedAt || null,\n    applyUrl: String(r.applyUrl || '').trim(),\n  };\n  jobs.push(job);\n  if (!byCompany.has(job.company)) byCompany.set(job.company, []);\n  byCompany.get(job.company).push(job);\n}\n\nconst sections = [];\nlet shown = 0;\nconst MAX_ROLES = 15;\n\nfor (const [company, list] of byCompany.entries()) {\n  if (shown >= MAX_ROLES) break;\n  const atsTag = list[0].ats ? ` (${list[0].ats})` : '';\n  const roleLines = [];\n  for (const role of list) {\n    if (shown >= MAX_ROLES) break;\n    const comp = role.salaryText ? ` • ${role.salaryText}` : '';\n    roleLines.push(`• *${role.title}* — ${role.location}${comp}\\n  ${role.applyUrl}`);\n    shown += 1;\n  }\n  sections.push(`*${company}*${atsTag}\\n${roleLines.join('\\n')}`);\n}\n\nconst modeLabel = cfg.remoteOnly ? 'Remote' : 'All locations';\nconst header = `*Daily Corporate ATS Tech Jobs* — ${jobs.length} matches for \"${cfg.query}\" (${modeLabel})`;\nconst footer = jobs.length > shown ? `\\n_Showing ${shown} of ${jobs.length} roles._` : '';\n\nreturn [{\n  json: {\n    jobCount: jobs.length,\n    companyCount: byCompany.size,\n    query: cfg.query,\n    jobs: jobs.slice(0, MAX_ROLES),\n    message: jobs.length ? `${header}\\n\\n${sections.join('\\n\\n')}${footer}` : ''\n  }\n}];"
+      },
+      "id": "b2200002-0002-4000-8000-000000000014",
+      "name": "Build Job Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-any-jobs",
+              "leftValue": "={{ $json.jobCount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2200002-0002-4000-8000-000000000015",
+      "name": "Any Matching Jobs?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1380, 140]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#tech-jobs-digest",
+          "mode": "name"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {}
+      },
+      "id": "b2200002-0002-4000-8000-000000000016",
+      "name": "Post Job Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1620, 140]
     }
   ],
   "connections": {
     "Daily Schedule": {
-      "main": [[{ "node": "Search 195+ Corporate ATS Boards", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Configure Job Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Search 195+ Corporate ATS Boards": {
-      "main": [[{ "node": "Normalize Job Row", "type": "main", "index": 0 }]]
+    "Configure Job Search": {
+      "main": [
+        [
+          {
+            "node": "Search Corporate ATS Boards (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Corporate ATS Boards (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter Valid Job Openings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Valid Job Openings": {
+      "main": [
+        [
+          {
+            "node": "Build Job Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Job Digest": {
+      "main": [
+        [
+          {
+            "node": "Any Matching Jobs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Matching Jobs?": {
+      "main": [
+        [
+          {
+            "node": "Post Job Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
     }
   },
-  "settings": { "executionOrder": "v1" }
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
 }

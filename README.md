@@ -1,5 +1,7 @@
 # Apify MCP Servers & n8n Data Workflows
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-bigidulka-apify-mcp-servers-d45161d1/badge.svg)](https://www.tensorblock.co/mcp/servers/github-bigidulka-apify-mcp-servers-d45161d1)
+
 Production-ready **Model Context Protocol (MCP)** servers and structured data Actors hosted on **Apify Store** (`128–256 MB` lightweight footprint, `$0` start fee, free platform usage, Pay-Per-Event pricing with Apify Store tier discounts).
 
 Connect directly from **Claude Desktop**, **Claude Code**, **Cursor**, **Windsurf**, **n8n**, or any Streamable HTTP MCP client via `https://mcp.apify.com`.

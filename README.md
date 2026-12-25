@@ -77,8 +77,6 @@ Import active workflow JSONs from [`n8n-workflows/`](./n8n-workflows/) directly 
 1. **[`n8n-workflows/corporate-ats-tech-jobs-monitor.json`](./n8n-workflows/corporate-ats-tech-jobs-monitor.json)** — Daily search across Greenhouse/Ashby/Lever/Workday career boards using `bigidulka/ats-jobs-scraper`.
 2. **[`n8n-workflows/domain-seo-lead-enrichment.json`](./n8n-workflows/domain-seo-lead-enrichment.json)** — Webhook-triggered B2B lead enrichment returning domain RDAP/DNS, security grade, tech stack, and IP/SSL intel via `bigidulka/domain-intel-scraper`.
 
-> Legacy templates in `n8n-workflows/` (`immoscout24-dach-alerts.json`, `telegram-public-channel-digest.json`, `cve-dependency-audit-alert.json`) are kept as reference examples for archived Actors no longer listed in the public store.
-
 ---
 
 ## Code Examples

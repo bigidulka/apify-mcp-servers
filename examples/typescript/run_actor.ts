@@ -25,7 +25,7 @@ async function runActor<T = Record<string, unknown>>(
 }
 
 async function main() {
-  const hotels = await runActor("booking-fast-graphql", {
+  const hotels = await runActor("booking-hotels-scraper", {
     destination: "Paris",
     adults: 2,
     rooms: 1,

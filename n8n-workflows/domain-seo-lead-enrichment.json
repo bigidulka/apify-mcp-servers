@@ -16,7 +16,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/bigidulka~domain-intel-seo-mcp/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/bigidulka~domain-intel-scraper/run-sync-get-dataset-items",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [

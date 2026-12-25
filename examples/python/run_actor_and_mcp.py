@@ -44,7 +44,7 @@ def call_mcp_tools_list(actor_slug: str) -> dict:
 
 if __name__ == "__main__":
     items = run_actor_sync(
-        "corporate-ats-jobs-mcp",
+        "ats-jobs-scraper",
         {"mode": "search", "query": "Engineer", "companyOrUrl": "stripe", "maxResults": 5},
     )
     print(json.dumps(items[:2], indent=2, ensure_ascii=False))
